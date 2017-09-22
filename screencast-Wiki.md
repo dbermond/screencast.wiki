@@ -1,4 +1,4 @@
-Welcome to the screencast wiki!
+Welcome to the screencast Wiki!
 
 Roadmap
 - v1.5.0 - many new features and additions
