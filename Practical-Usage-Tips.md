@@ -9,22 +9,27 @@ So, using keyboard hotkeys with **screencast** can be useful. But how could we u
 
 ## A possible solution
 
-The utility `xdotool` can help to do this job. It can send commands to be typed in opened windows and also send keystrokes, **working even if the target terminal window is minimized to the taskbar or inactive**. In this way, we can use keyboard hotkeys, while retaining the terminal output and send the **q** keystroke to finish, whith the convenience of hidding the terminal output from the recorded video.
+The utility `xdotool` can help to do this job. It can send commands to be typed in opened windows and also send keystrokes, **working even if the target terminal window is minimized to the taskbar or inactive**. In this way, we can use keyboard hotkeys, while retaining the terminal output and send the ability to send **q** keystroke to finish, whith the convenience of hidding the terminal output from the recorded video.
 
 Here is an example using Plasma desktop and the Konsole terminal application:
 
-1) create a shell script file with the xdotool commands to a) execute the `sc` script in an opened Konsole terminal window (to start the recording) and b) send the **q** keystroke to an opened Konsole terminal window (to finish the recording). Name this file `scxdo` and put it in your `PATH`. For convenience, here it is created as accepting `-s` option to start recording and `-f` option to finish recording.
+1) create a shell script file with the xdotool commands to a) execute the `sc` script (shown in step 2) in an opened Konsole terminal window (to start the recording) and b) send the **q** keystroke to an opened Konsole terminal window (to finish the recording). Name this file `scxdo` and put it in your `PATH`. For convenience, here it is created as accepting `-s` option to start recording and `-f` option to finish recording.
 ```
 #!/bin/sh
 
-[ "$#" -ne '1' ] && printf '%s\n' "error: invalid usage (please use one argument: '-s' or '-f')" && exit 1
+if [ "$#" -ne '1' ] 
+then
+    printf '%s\n' "error: invalid usage (please use one argument: '-s' or '-f')"
+    exit 1
+fi
 
 while getopts :sf FLAG
 do
     case "$FLAG" in
         # start screencast recording (send command to terminal window)
         s)
-            # using xdotool 'key' command + auxiliary script from step 2 is a hack (see notes bellow)
+            # using xdotool 'key' command + auxiliary script from step 2 is a hack
+            # (see notes bellow)
             for key in s c 0xFF0D
             do
                 xdotool search --class konsole key --delay 0 --clearmodifiers "$key"
@@ -52,8 +57,8 @@ screencast -p 200,234 -s 1280x720 -m 1.5 -w www.mysitehere.com -g truepng -u -o 
 ```
 
 3) create two keyboard hotkeys in `System Settings` -> `Shortcuts` -> `Custom Shortcuts` -> `<right click>` -> `New` -> `Global Shortcut` -> `Command/URL`:
-    - one for start recording the screencast. Use the command `scxdo -s`.
-    - one for finish recording the screencast. Use the command `scxdo -f`.
+    - one for start recording, using the command `scxdo -s`
+    - one for finish recording, using the command `scxdo -f`
 
 That's it. Ready to go!
 
