@@ -13,7 +13,11 @@ The utility `xdotool` can help to do this job. It can send commands to be typed 
 
 Here is an example using Plasma desktop and the Konsole terminal application:
 
-1) create a shell script file with the xdotool commands to a) execute the `sc` script (shown in step 2) in an opened Konsole terminal window (to start the recording) and b) send the **q** keystroke to an opened Konsole terminal window (to finish the recording). Name this file `scxdo` and put it in your `PATH`. For convenience, here it is created as accepting `-s` option to start recording and `-f` option to finish recording.
+1) create a shell script file with this:
+    - a xdotool command to make the `sc` script (shown in step 2) to be executed in an opened Konsole terminal window
+    - a xdotool command to send the **q** keystroke to an opened Konsole terminal window
+    - name this file `scxdo`, make it executable (`chmod +x`) and put it in your `PATH` (for convenience, here it is created as accepting `-s` option to start recording and `-f` option to finish recording)
+
 ```
 #!/bin/sh
 
@@ -49,7 +53,7 @@ done
 shift "$((OPTIND - 1))"
 ```
 
-2) create an auxiliary shell script file with your desired **screencast** command. Name this file `sc` and put it in your `PATH`. This is actually a hack to make it work on most systems. See notes bellow.
+2) create an auxiliary shell script file with your desired **screencast** command. Name this file `sc`, make it executable (`chmod +x`) and put it in your `PATH`. This is actually a hack to make it work on most systems. See notes bellow.
 ```
 #!/bin/sh
 
