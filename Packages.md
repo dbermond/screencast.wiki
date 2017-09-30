@@ -38,10 +38,10 @@ Availabe for:
 Debian 9 example. Browse the [OBS repositories page](https://download.opensuse.org/repositories/home:/dbermond/) and change `Debian_9` to your distribution name. Note that for Linux Mint you need to use the matching Ubuntu version in which it is based.
 
   - install repository (note the `http://` protocol requirement)
-    - `$ sudo printf '%s\n' 'http://download.opensuse.org/repositories/home:/dbermond/Debian_9/ ./' >> /etc/apt/sources.list`
+    - `$ sudo printf '%s\n' 'http://download.opensuse.org/repositories/home:/dbermond/Debian_9/ ./' >>/etc/apt/sources.list`
 
   - install repository GPG key
-    - `$ wget -qO- https://download.opensuse.org/repositories/home:/dbermond/Debian_9/Release.key | sudo apt-key add`
+    - `$ wget -q -O - https://download.opensuse.org/repositories/home:/dbermond/Debian_9/Release.key | sudo apt-key add`
 
   - install package
     - `$ sudo apt-get update`
