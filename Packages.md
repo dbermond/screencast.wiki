@@ -5,6 +5,8 @@ Arch Linux packages are available at the [Arch User Repository (AUR)](https://au
   - [git master version](https://aur.archlinux.org/packages/screencast-git/)
 
 ## Installation Instructions
+Installation in Arch Linux can easily be done using the standard `makepkg` tool.
+
 ### release version
 ```
 $ git clone https://aur.archlinux.org/screencast.git
