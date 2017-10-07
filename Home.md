@@ -70,4 +70,4 @@ ctl.!default {
 ```
 
 ### 4.4 A huge ammount of `Non-monotonous DTS in output stream 0:1` messages are displayed when using `--audio-input pulse`
-Probably, your default PulseAudio recording source is not correctly configured. You can configure it through `pavucontrol`. Open `pavucontrol`, choose the _Recording_ tab, start any application that records from PulseAudio (it can be **screencast** by using `$ screencast -u -i pulse`) and then choose your default PulseAudio source by clicking on the button on that appears at the right (at the line _ALSA ffmpeg-plugin [ffmpeg]: ALSA Capture from_).
+Probably, your default PulseAudio recording source is not correctly configured. You can configure it through `pavucontrol`. Open `pavucontrol`, choose the _Recording_ tab, start any application that records from PulseAudio (it can be **screencast** by using `$ screencast -u -i pulse`) and then choose your default PulseAudio source by clicking on the button that appears at the right (at the line _ALSA ffmpeg-plugin [ffmpeg]: ALSA Capture from_).
