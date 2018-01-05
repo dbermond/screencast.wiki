@@ -50,22 +50,24 @@ ctl.!default {
 Your `~/.asoundrc` or (`/etc/asound.conf`) file is not properly configured. Probably you have typed the wrong name of your ALSA input device on the `card <device name>` lines. To find the available ALSA input device names on your system you can run `$ asound -l`. To avoid confusion, don't look for names by using `$ asound -L`. The device name usually is a single word, and should not contain `CARD=` prefix or `,DEV=N` suffix.
 
 ### 4.3 I'm getting `cannot open audio device pulse (No such file or directory)` when using `--audio-input pulse`
-First of all, make sure that PulseAudio is properly installed and configured. If so, maybe you need to properly configure ALSA through `~/.asoundrc`. You can try to create the file `.asoundrc` in your home directory with the following contents (reboot after):
+First of all, make sure that PulseAudio is properly installed and configured. If so, maybe you need to properly configure ALSA through `~/.asoundrc`. For this, find the PulseAudio source name of your desired input device by running `$ pactl list sources | grep 'Name:'`. Then create the file `.asoundrc` in your home directory with the following contents (reboot after):
 ```
-pcm.pulse {
-    type pulse
-}
-
-ctl.pulse {
-    type pulse
-}
-
 pcm.!default {
     type pulse
 }
 
 ctl.!default {
     type pulse
+}
+
+pcm.pulse {
+  type pulse
+  device <source name>
+}
+
+ctl.pulse {
+  type pulse
+  device <source name>
 }
 ```
 
