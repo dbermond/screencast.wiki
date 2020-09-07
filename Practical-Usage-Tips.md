@@ -1,3 +1,7 @@
+- [Rationale](#rationale)
+- [Using `xdotool`](#using-xdotool)
+- [Using named pipes](#using-a-named-pipe-fifo)
+
 ## Rationale
 Of course you can use **screencast** by just typing the command at a terminal window, and finish the recording by pressing the **q** key on it. But this is not too much productive, specially if you use the same recording settings and make many videos.
 
