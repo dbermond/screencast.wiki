@@ -14,8 +14,8 @@ The utility [`xdotool`](https://www.semicomplete.com/projects/xdotool/) can help
 Here is an example using Plasma desktop and the Konsole terminal application with the bash shell:
 
 1) create a shell script file with this:
-    - a xdotool command to make the `sc` script (shown in step 2) to be executed in an opened Konsole terminal window
-    - a xdotool command to send the **q** keystroke to an opened Konsole terminal window
+    - a `xdotool` command to make the `sc` script (shown in step 2) to be executed in an opened Konsole terminal window
+    - a `xdotool` command to send the **q** keystroke to an opened Konsole terminal window
     - name this file `scxdo`, make it executable (`chmod a+x`) and put it in your `PATH` (for convenience, here it is created as accepting `-s` option to start recording and `-f` option to finish recording)
 
 ```
@@ -74,4 +74,4 @@ Now, suppose that your hotkey bindings to start and finish recordings are Ctrl+F
 ## Notes
  - for using other terminal applications, change `': bash'` in `search --name` (step 1) to something else that matches your terminal.
  - you can have multiple predefined **screencast** recording settings with this approach, each one linked to a different hotkey. Just create more *case* clauses in script from step 1, create more auxiliary scripts like the one in step 2 and create more keyboard hotkeys in your Desktop Environment.
- - xdotool has also the `type` command to send complete commands directly. It may work for you / your Desktop Environment, but it does not work for me. To be honest, it works, but only if the Konsole window is active/focused, which is not desired in most recording situations. It does not work with the Konsole window minimized or inactive. Anyway, if you use it, modify the script in step 1 to use it and do not use the auxiliary script from step 2. The solution presented here uses an auxiliary script and the xdotool `key` command as a hack for it to work properly.
+ - `xdotool` has also the `type` command to send complete commands directly. It may work for you / your Desktop Environment, but it does not work for me. To be honest, it works, but only if the Konsole window is active/focused, which is not desired in most recording situations. It does not work with the Konsole window minimized or inactive. Anyway, if you use it, modify the script in step 1 to use it and do not use the auxiliary script from step 2. The solution presented here uses an auxiliary script and the `xdotool` `key` command as a hack for it to work properly.
