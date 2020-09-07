@@ -9,14 +9,14 @@ So, using keyboard hotkeys with **screencast** can be useful. But how could we u
 
 ## A possible solution
 
-The utility `xdotool` can help to do this job. It can send commands to be typed in opened windows and also send keystrokes, **working even if the target terminal window is minimized to the taskbar or inactive**. In this way, we can use keyboard hotkeys, while retaining the terminal output and the ability to send **q** keystroke to finish, whith the convenience of hidding the terminal output from the recorded video.
+The utility `xdotool` can help to do this job. It can send commands to be typed in opened windows and also send keystrokes, **working even if the target terminal window is minimized to the taskbar or inactive**. In this way, we can use keyboard hotkeys, while retaining the terminal output and the ability to send **q** keystroke to finish, with the convenience of hidding the terminal output from the recorded video.
 
-Here is an example using Plasma desktop and the Konsole terminal application:
+Here is an example using Plasma desktop and the Konsole terminal application with the bash shell:
 
 1) create a shell script file with this:
     - a xdotool command to make the `sc` script (shown in step 2) to be executed in an opened Konsole terminal window
     - a xdotool command to send the **q** keystroke to an opened Konsole terminal window
-    - name this file `scxdo`, make it executable (`chmod +x`) and put it in your `PATH` (for convenience, here it is created as accepting `-s` option to start recording and `-f` option to finish recording)
+    - name this file `scxdo`, make it executable (`chmod a+x`) and put it in your `PATH` (for convenience, here it is created as accepting `-s` option to start recording and `-f` option to finish recording)
 
 ```
 #!/bin/sh
@@ -36,12 +36,12 @@ do
             # (see notes bellow)
             for key in s c 0xFF0D
             do
-                xdotool search --class konsole key --delay 0 --clearmodifiers "$key"
+                xdotool search --name ': bash' key --delay 0 --clearmodifiers "$key"
             done
             ;;
         # finish screencast recording (send 'q' keystroke to terminal window)
         f)
-            xdotool search --class konsole key --delay 0 --clearmodifiers q
+            xdotool search search --name ': sc' key --delay 0 --clearmodifiers q
             ;;
         *)
             printf '%s\n' "error: invalid option '${FLAG}'"
@@ -53,11 +53,11 @@ done
 shift "$((OPTIND - 1))"
 ```
 
-2) create an auxiliary shell script file with your desired **screencast** command. Name this file `sc`, make it executable (`chmod +x`) and put it in your `PATH`. This is actually a hack to make it work on most systems. See notes bellow.
+2) create an auxiliary shell script file with your desired **screencast** command. Name this file `sc`, make it executable (`chmod a+x`) and put it in your `PATH`. This is actually a hack to make it work on most systems. See notes bellow.
 ```
 #!/bin/sh
 
-screencast -p 200,234 -s 1280x720 -m 1.5 -w www.mysitehere.com -g truepng -u -o /home/user/Videos
+screencast -p 200,234 -s 1280x720 -m 1.5 -w www.mysitehere.com -g optipng -u -o /home/user/Videos
 ```
 
 3) create two keyboard hotkeys in `System Settings` -> `Shortcuts` -> `Custom Shortcuts` -> `<right click>` -> `New` -> `Global Shortcut` -> `Command/URL`:
