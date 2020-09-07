@@ -9,7 +9,7 @@ So, using keyboard hotkeys with **screencast** can be useful. But how could we u
 
 ## A possible solution
 
-The utility `xdotool` can help to do this job. It can send commands to be typed in opened windows and also send keystrokes, **working even if the target terminal window is minimized to the taskbar or inactive**. In this way, we can use keyboard hotkeys, while retaining the terminal output and the ability to send **q** keystroke to finish, with the convenience of hiding the terminal output from the recorded video.
+The utility [`xdotool`](https://www.semicomplete.com/projects/xdotool/) can help to do this job. It can send commands to be typed in opened windows and also send keystrokes, **working even if the target terminal window is minimized to the taskbar or inactive**. In this way, we can use keyboard hotkeys, while retaining the terminal output and the ability to send **q** keystroke to finish, with the convenience of hiding the terminal output from the recorded video.
 
 Here is an example using Plasma desktop and the Konsole terminal application with the bash shell:
 
