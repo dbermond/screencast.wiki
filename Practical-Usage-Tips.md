@@ -9,7 +9,7 @@ So, using keyboard hotkeys with **screencast** can be useful. But how could we u
 
 ## A possible solution
 
-The utility `xdotool` can help to do this job. It can send commands to be typed in opened windows and also send keystrokes, **working even if the target terminal window is minimized to the taskbar or inactive**. In this way, we can use keyboard hotkeys, while retaining the terminal output and the ability to send **q** keystroke to finish, with the convenience of hidding the terminal output from the recorded video.
+The utility `xdotool` can help to do this job. It can send commands to be typed in opened windows and also send keystrokes, **working even if the target terminal window is minimized to the taskbar or inactive**. In this way, we can use keyboard hotkeys, while retaining the terminal output and the ability to send **q** keystroke to finish, with the convenience of hiding the terminal output from the recorded video.
 
 Here is an example using Plasma desktop and the Konsole terminal application with the bash shell:
 
@@ -72,6 +72,6 @@ Now, suppose that your hotkey bindings to start and finish recordings are Ctrl+F
 - press Ctrl+F3 to finish recording
 
 ## Notes
- - for using other terminal applications, change `konsole` in `search --class` (step 1) to something else that matches your terminal.
- - you can have multiple predefined **screencast** recording settings with this approach, each one linked to a different hotkey. Just create more *case* clauses in script from step 1, create more auxiliary scripts like the one in step 2 and create more keybord hotkeys in your Desktop Environment.
- - xdotool has also the `type` command to send complete commands directly. It may work for you / your Desktop Environment, but it does not work for me. To be honest, it works, but only if the Konsole window is active/focused, which is not desired in most recording situations. It does not work with the Konsole window minimized or inactive. Anyway, if you use it, modidify the script in step 1 to use it and do not use the auxiliary script from step 2. The solution presented here uses an auxiliary script and the xdotool `key` command as a hack for it to work properly.
+ - for using other terminal applications, change `': bash'` in `search --name` (step 1) to something else that matches your terminal.
+ - you can have multiple predefined **screencast** recording settings with this approach, each one linked to a different hotkey. Just create more *case* clauses in script from step 1, create more auxiliary scripts like the one in step 2 and create more keyboard hotkeys in your Desktop Environment.
+ - xdotool has also the `type` command to send complete commands directly. It may work for you / your Desktop Environment, but it does not work for me. To be honest, it works, but only if the Konsole window is active/focused, which is not desired in most recording situations. It does not work with the Konsole window minimized or inactive. Anyway, if you use it, modify the script in step 1 to use it and do not use the auxiliary script from step 2. The solution presented here uses an auxiliary script and the xdotool `key` command as a hack for it to work properly.
