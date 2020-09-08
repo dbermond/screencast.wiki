@@ -161,7 +161,7 @@ then
     sc_init_pids="$(ps -A | awk "!/awk|^[[:space:]]*${$}/" |
         awk "BEGIN { ORS=\" \" } /${0##*/}/ { print \$1 }")"
     
-    for pid in $sc_init_pids
+    for pid in ${sc_init_pids% }
     do
         if ps -p "$pid" >/dev/null 2>&1
         then
