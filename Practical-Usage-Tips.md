@@ -186,7 +186,7 @@ else
 fi
 ```
 
-2) The second shell script if for sending data to _a)_ start and _b)_ finish recording through the named pipe. Name it accordingly to `sc-control-fifo`, make it executable (`chmod a+x`) and put it in your `PATH`. The following script will start the recording by `sc-control-fifo start` and finish the screencast by `sc-control-fifo start`. Desktop notifications will be automatically shown when having `notify-send` installed. The FIFO file can be changed by the `SCFIFO` environment variable (defaults to `{HOME}/.scfifo`). **Note:** running the `quit` command without firstly running `start` will cause **screencast** to start and stop immediately after starting.
+2) The second shell script if for sending data to _a)_ start and _b)_ finish recording through the named pipe. Name it accordingly to `sc-control-fifo`, make it executable (`chmod a+x`) and put it in your `PATH`. The following script will start the recording by `sc-control-fifo start` and finish the screencast by `sc-control-fifo quit`. Desktop notifications will be automatically shown when having `notify-send` installed. The FIFO file can be changed by the `SCFIFO` environment variable (defaults to `{HOME}/.scfifo`). **Note:** running the `quit` command without firstly running `start` will cause **screencast** to start and stop immediately after starting.
 
 ```
 #!/bin/sh
