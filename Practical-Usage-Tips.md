@@ -226,8 +226,8 @@ show_help() {
 		
 		Commands:
 		  help    this help screen
-		  start   start screencast
-		  quit    finish screencast (aliases: finish, stop)
+		  start   start screencast recording
+		  quit    finish screencast recording (aliases: finish, stop)
 		
 		note: the FIFO file can be setted with the SCFIFO environmet variable
 		      (defaults to '${HOME}/.scfifo')
