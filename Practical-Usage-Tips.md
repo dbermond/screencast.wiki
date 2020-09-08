@@ -245,7 +245,7 @@ check_fifo() {
         
         if command -v notify-send >/dev/null 2>&1
         then
-            notify-send --urgency='critical' --expire-time='3000' screencast "$msg"
+            notify-send --urgency='critical' --expire-time='5000' screencast "$msg"
         fi
         
         exit 1
