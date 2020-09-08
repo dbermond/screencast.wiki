@@ -291,5 +291,5 @@ Now, suppose that your hotkey bindings to init, start and finish recording are C
   - press Ctrl+F2 to start recording with your predefined **screencast** command from the `sc-init-fifo` file
   - press Ctrl+F3 to finish recording
 
-### Notes about the named pipes method
+### Notes about the named pipe method
   - in the `sc-init-fifo` script (step 1), change the line `screencast -u "$@" < "$SCFIFO" > "$SCLOG" 2>&1` to match your desired **screencast** command. If you don't want a log file, disable it by removing `> "$SCLOG" 2>&1` from this line. This script will accept **screencast** options due to the use of `"$@"`.
