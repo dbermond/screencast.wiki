@@ -230,7 +230,7 @@ show_help() {
 		  quit    finish screencast (aliases: finish, stop)
 		
 		note: the FIFO file can be setted with the SCFIFO environmet variable
-		      (defaults to '${HOME}/scfifo')
+		      (defaults to '${HOME}/.scfifo')
 		
 		note: running the 'quit' command without firstly running 'start' will
 		      cause screencast to start and stop immediately after starting.
