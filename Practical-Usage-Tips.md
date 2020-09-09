@@ -158,16 +158,15 @@ fi
 
 if [ -p "$SCFIFO" ]
 then
-    sc_init_pids="$(ps -A | awk "!/awk|^[[:space:]]*${$}/" |
-        awk "BEGIN { ORS=\" \" } /${0##*/}/ { print \$1 }")"
-    
-    for pid in ${sc_init_pids% }
+    while read -r pid
     do
         if ps -p "$pid" >/dev/null 2>&1
         then
             kill -s KILL "$pid"
         fi
-    done
+    done <<- __EOF__
+		$(ps -A | awk "!/awk|^[[:space:]]*${$}/ && /${0##*/}/ { print \$1 }")
+__EOF__
     
     exit 0
 else
