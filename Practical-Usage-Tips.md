@@ -102,14 +102,14 @@ Now, suppose that your hotkey bindings to start and finish recording are Ctrl+F2
 
 Named pipes can be used for communication between processes. Differently from the [`xdotool` method](#using-xdotool), it allows to create keyboard hotkeys without the need of an opened terminal window. The **screencast** log can still be seen through a log file.
 
-Here is an example on how this can be done. It involves the creation of 2 shell script files.
+Here is an example on how this can be done.
 
-1) The first shell script is basically for _a)_ creating the named pipe and _b)_ making **screencast** _listen_ to it. It will be used to initialize/de-initialize the FIFO. Name it accordingly to `sc-init-fifo`, make it executable (`chmod a+x`) and put it in your `PATH`. The following script will toggle the FIFO state between ON (initialize) and OFF (de-initialize) each time it's run. Desktop notifications will be automatically shown when having `notify-send` installed. The FIFO file and the log file can be changed by the `SCFIFO` and `SCLOG` environment variables (defaults to `{HOME}/.scfifo` and `${HOME}/sclog.txt` respectively).
+1) Create a shell script with the contents below, name it accordingly to `scfifo`, make it executable (`chmod a+x`) and put it in your `PATH`.
 
 ```
 #!/bin/sh
 
-# sc-init-fifo - initialize/de-initialize a FIFO for screencast
+# scfifo - start and stop screencast through a fifo
 #
 # Copyright (c) 2020 Daniel Bermond < gmail.com: danielbermond >
 #
@@ -126,93 +126,51 @@ Here is an example on how this can be done. It involves the creation of 2 shell 
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-SCFIFO="${SCFIFO:-"${HOME}/.scfifo"}"
-SCLOG="${SCLOG:-"${HOME}/sclog.txt"}"
+#########################################
+#           general settings            #
+#########################################
 
-expire_time_short='1700'  # expire time for short notifications
-expire_time_normal='3000' # expire time for normal notifications
-expire_time_long='5000'   # expire time for long notifications
+SC_OPTIONS="${SC_OPTIONS:-"-u"}"
+SC_FIFO="${SC_FIFO:-"${HOME}/.scfifo"}"
+
+notifications='true'
+error_icon='dialog-error'
+expire_time_long='5000' # expire time for long notifications
+
+#########################################
+#              functions                #
+#########################################
 
 cleanup() {
-    if [ -p "$SCFIFO" ]
+    if [ "$SC_ACTION" = 'quit' ] && [ -p "$SC_FIFO" ]
     then
-        rm -f "$SCFIFO"
-        printf '%s\n' "${0##*/}: FIFO '${SCFIFO}' removed"
-        notify 'normal' "$expire_time_normal" 'FIFO removed'
+        rm -f "$SC_FIFO"
+        printf '%s\n' "${0##*/}: FIFO '${SC_FIFO}' removed"
     fi
 }
 
 notify() {
     if [ "$notifications" = 'true' ]
     then
-        notify-send --urgency="$1" --expire-time="$2" screencast "$3"
+        notify-send --urgency="$1" --expire-time="$2" --icon="$3" \
+            "${0##*/}" "$4"
     fi
 }
 
-trap 'cleanup' EXIT HUP INT QUIT ABRT TERM # signal handling
+command_error() {
+    exit_program "${1} option requires an argument"
+}
 
-if command -v notify-send >/dev/null 2>&1
-then
-    notifications='true'
-fi
-
-if [ -p "$SCFIFO" ]
-then
-    while read -r pid
-    do
-        if ps -p "$pid" >/dev/null 2>&1
-        then
-            kill -s KILL "$pid"
-        fi
-    done <<- __EOF__
-		$(ps -A | awk "!/awk|^[[:space:]]*${$}/ && /${0##*/}/ { print \$1 }")
-__EOF__
-    
-    exit 0
-else
-    if ! mkfifo "$SCFIFO"
-    then
-        msg="error while creating fifo '${SCFIFO}'"
-        printf '%s\n' "${0##*/}: ${msg}"
-        notify 'critical' "$expire_time_long" "$msg"
-        exit 1
-    fi
-
-    printf '%s\n' "${0##*/}: FIFO '${SCFIFO}' initialized"
-    notify 'normal' "$expire_time_short" 'FIFO initialized'
-    
-    screencast -u "$@" < "$SCFIFO" > "$SCLOG" 2>&1
-fi
-```
-
-2) The second shell script if for sending data to _a)_ start and _b)_ finish recording through the named pipe. Name it accordingly to `sc-control-fifo`, make it executable (`chmod a+x`) and put it in your `PATH`. The following script will start the recording by `sc-control-fifo start` and finish the screencast by `sc-control-fifo quit`. Desktop notifications will be automatically shown when having `notify-send` installed. The FIFO file can be changed by the `SCFIFO` environment variable (defaults to `{HOME}/.scfifo`). **Note:** running the `quit` command without firstly running `start` will cause **screencast** to start and stop immediately after starting.
-
-```
-#!/bin/sh
-
-# sc-control-fifo - send data to a FIFO for interacting with screencast
-#
-# Copyright (c) 2020 Daniel Bermond < gmail.com: danielbermond >
-#
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU General Public License as published by
-# the Free Software Foundation, either version 2 of the License, or
-# (at your option) any later version.
-#
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-# GNU General Public License for more details.
-#
-# You should have received a copy of the GNU General Public License
-# along with this program.  If not, see <http://www.gnu.org/licenses/>.
-
-SCFIFO="${SCFIFO:-"${HOME}/.scfifo"}"
+exit_program() {
+    printf '%s\n' "${0##*/}: ${1}" >&2
+    notify 'critical' "$expire_time_long" "$error_icon" "error: ${1}"
+    exit 1
+}
 
 show_usage() {
     cat <<- __EOF__
-		Usage: ${0##*/} <command>
-		For further help run '${0##*/} help'
+		Usage: ${0##*/} -a <action> [options]
+		For further help run '${0##*/} --help'
 __EOF__
 }
 
@@ -221,74 +179,266 @@ show_help() {
 		screencast FIFO controller - Copyright (c) 2020-$(date +%Y) Daniel Bermond
 		https://github.com/dbermond/screencast/
 		
-		Usage: ${0##*/} <command>
+		Usage: ${0##*/} -a <action> [options]
 		
-		Commands:
-		  help    this help screen
-		  start   start screencast recording
-		  quit    finish screencast recording (aliases: finish, stop)
+		Options:
+		  -a, --action=ACTION     action to send to screencast through the FIFO
+		  -f, --fifo=FILE         the FIFO file to be created [${HOME}/.scfifo]
+		  -h, --help              this help screen
+		  -l, --logfile=FILE      log screencast output to FILE [disabled]
+		  -n, --no-notifications  disable desktop notifications of this script
+		  -o, --sc-options=OPTS   options to be passed to screencast [-u]
 		
-		note: the FIFO file can be setted with the SCFIFO environmet variable
-		      (defaults to '${HOME}/.scfifo')
+		Actions:
+		  start  start screencast recording
+		  quit   finish screencast recording (aliases: finish, stop)
 		
-		note: running the 'quit' command without firstly running 'start' will
-		      cause screencast to start and stop immediately after starting.
+		note: the action, FIFO file, log file and screencast options can be
+		      defined with the SC_ACTION, SC_FIFO, SC_LOG and SC_OPTIONS
+		      environment variables respectively. Command line options takes
+		      precedence.
+		
+		note: when passing multiple options to screencast with --sc-options
+		      (or SC_OPTIONS), do not forget to enclose them in quotes
 __EOF__
 }
 
-check_fifo() {
-    if [ ! -p "$SCFIFO" ]
-    then
-        msg="no FIFO at '${SCFIFO}' to interact with"
-        printf '%s\n' "${0##*/}: ${msg}"
+get_cmd_line() {
+    while :
+    do
+        case "$1" in
+            # short option and long option without '='
+            -a|--action)
+                # search for an argument
+                if [ -n "$2" ]
+                then
+                    # error out if no argument was entered after the option
+                    # (will check for a leading '-' in the next parameter,
+                    #  meaning that another option was found)
+                    if printf '%.1s\n' "$2" | grep -q '-'
+                    then
+                        command_error '--action (-a)'
+                    # error out if no argument is found
+                    else
+                        SC_ACTION="$2"
+                        shift
+                    fi
+                else
+                    command_error '--action (-a)'
+                fi
+                ;;
+            # long option with '='
+            --action=?*)
+                SC_ACTION="${1#*=}" # assign value after '='
+                ;;
+            # error out if a long option with '=' has nothing following '='
+            --action=)
+                command_error '--action (-a)'
+                ;;
+            
+            -f|--fifo)
+                if [ -n "$2" ]
+                then
+                    if printf '%.1s\n' "$2" | grep -q '-'
+                    then
+                        command_error '--fifo (-f)'
+                    
+                    else
+                        SC_FIFO="$2"
+                        shift
+                    fi
+                else
+                    command_error '--fifo (-f)'
+                fi
+                ;;
+            --fifo=?*)
+                SC_FIFO="${1#*=}"
+                ;;
+            --fifo=)
+                command_error '--fifo (-f)'
+                ;;
+            
+            -h|-\?|--help)  # option without argument
+                show_help
+                exit 0
+                ;;
+            
+            -l|--logfile)
+                if [ -n "$2" ]
+                then
+                    if printf '%.1s\n' "$2" | grep -q '-'
+                    then
+                        command_error '--logfile (-l)'
+                    else
+                        SC_LOG="$2"
+                        shift
+                    fi
+                else
+                    command_error '--logfile (-l)'
+                fi
+                ;;
+            --logfile=?*)
+                SC_LOG="${1#*=}"
+                ;;
+            --logfile=)
+                command_error '--logfile (-l)'
+                ;;
+            
+            -n|--no-notifications)  # option without argument
+                notifications='false'
+                ;;
+            
+            -o|--sc-options)
+                if [ -n "$2" ]
+                then
+                    SC_OPTIONS="$2"
+                    shift
+                else
+                    command_error '--sc-options (-o)'
+                fi
+                ;;
+            --sc-options=?*)
+                SC_OPTIONS="${1#*=}"
+                ;;
+            --sc-options=)
+                command_error '--sc-options (-o)'
+                ;;
+            
+            --) # check for the end of options marker '--'
+                shift
+                break
+                ;;
+            
+            -?*=?*) # unknown option with '=', handle argument also with '='
+                exit_program "unknown option '${1%%=*}'"
+                ;;
+            
+            -?*=) # unknown option with '='
+                exit_program "unknown option '${1%=*}'"
+                ;;
+            
+            -?*)
+                exit_program "unknown option '${1}'"
+                ;;
+            
+            *)  # no more options left
+                break
+        esac
         
-        if command -v notify-send >/dev/null 2>&1
-        then
-            notify-send --urgency='critical' --expire-time='5000' screencast "$msg"
-        fi
-        
-        exit 1
-    fi
+        shift
+    done
 }
 
-if [ "$#" -ne '1' ]
+check_requirements() {
+    for requirement in screencast notify-send
+    do
+        if [ "$requirement" = 'notify-send' ] && [ "$notifications" = 'false' ]
+        then
+            continue
+        fi
+        
+        if ! command -v "$requirement" >/dev/null 2>&1
+        then
+            printf '%s\n' "'${requirement}' is required but was not found"
+            exit 1
+        fi
+    done
+    
+    unset -v requirement
+}
+
+start_sc() {
+    if [ -p "$SC_FIFO" ]
+    then
+        other_sc_pids="$(ps -A | awk '!/awk/ && /screencast/ { print $1 }')"
+        
+        if [ -n "$other_sc_pids" ]
+        then
+            exit_program 'it looks like that screencast is already running'
+        else
+            printf '%s\n' "${0##*/}: warning: '${SC_FIFO}' already exists, removing it"
+            rm -f "$SC_FIFO"
+        fi
+        
+        unset -v other_sc_pids
+    fi
+    
+    if ! mkfifo "$SC_FIFO"
+    then
+        exit_program "error while creating FIFO '${SC_FIFO}'"
+    fi
+    
+    # shellcheck disable=SC2086
+    if [ -n "$SC_LOG" ]
+    then
+        if [ ! -w "$(dirname "$SC_LOG")" ]
+        then
+            exit_program "no write permission to create log at $(dirname "$SC_LOG")"
+        fi
+        
+        screencast $SC_OPTIONS < "$SC_FIFO" > "$SC_LOG" 2>&1 &
+    else
+        screencast $SC_OPTIONS < "$SC_FIFO" &
+    fi
+    
+    printf '' > "$SC_FIFO"
+    wait "$!"
+}
+
+quit_sc() {
+    if [ ! -p "$SC_FIFO" ]
+    then
+        exit_program "no FIFO at '${SC_FIFO}' to interact with"
+    fi
+    
+    [ "$SC_ACTION" != 'quit' ] && SC_ACTION='quit'
+    
+    printf '%s\n' "${0##*/}: sending the quit keystroke to screencast FIFO"
+    printf '%s' 'q' > "$SC_FIFO"
+    sleep 1
+}
+
+#########################################
+#            program start              #
+#########################################
+
+trap 'cleanup' EXIT HUP INT QUIT ABRT TERM # signal handling
+
+check_requirements
+
+if [ "$#" -eq '0' ]
 then
     show_usage
     exit 0
 fi
 
-case "$1" in
-    help)
-        show_help
-        ;;
-    # start screencast recording
+get_cmd_line "$@"
+
+case "$SC_ACTION" in
     start)
-        check_fifo
-        printf '' > "$SCFIFO"
+        start_sc
         ;;
-    # finish screencast recording
-    quit|finish|stop)
-        check_fifo
-        printf '%s' 'q' > "$SCFIFO"
+    
+    quit|stop|finish)
+        quit_sc
         ;;
+    
     *)
-        printf '%s\n' "${0##*/}: invalid command '${1}'"
-        show_usage
-        exit 1
+        exit_program "unknown action '${SC_ACTION}'"
+        ;;
 esac
 ```
 
-3) create three keyboard hotkeys in your desktop environment:
-  - one for toggling the FIFO state between ON (initialize) and OFF (de-initialize), using the command `sc-init-fifo`
-  - one for start recording, using the command `sc-control-fifo start`
-  - one for finish recording, using the command `sc-control-fifo quit`
+2) create two keyboard hotkeys in your desktop environment:
+  - one for start recording, using the command `scfifo -a start [options]`
+  - one for finish recording, using the command `scfifo -a quit [options]`
 
 That's it. Ready to go!
 
-Now, suppose that your hotkey bindings to init, start and finish recording are Ctrl+F4, Ctrl+F2 and Ctrl+F3 respectively:
-  - press Ctrl+F4 to initialize the FIFO (press again to de-initialize if you changed your mind and decided not to record)
-  - press Ctrl+F2 to start recording with your predefined **screencast** command from the `sc-init-fifo` file
+Now, suppose that your hotkey bindings to start and finish recording are Ctrl+F2 and Ctrl+F3 respectively:
+  - press Ctrl+F2 to start recording
   - press Ctrl+F3 to finish recording
 
 ### Notes about the named pipe method
-  - in the `sc-init-fifo` script (step 1), change the line `screencast -u "$@" < "$SCFIFO" > "$SCLOG" 2>&1` to match your desired **screencast** command. If you don't want a log file, disable it by removing `> "$SCLOG" 2>&1` from this line. This script will accept **screencast** options due to the use of `"$@"`.
+  - run `scfifo --help` for more details about the script usage, like how to set the **screencast** options.
+  - you can create multiple desktop hotkeys with different options passed to the script if you need to set multiple types of recording (for example, one command for recording with fade effect, another without fade and yet another to use webcam)
