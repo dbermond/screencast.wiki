@@ -350,7 +350,7 @@ check_requirements() {
 start_sc() {
     if [ -p "$SC_FIFO" ]
     then
-        other_sc_pids="$(ps -A | awk '!/awk/ && /screencast/ { print $1 }')"
+        other_sc_pids="$(ps -A | awk '!/awk/ && /[[:space:]]screencast$/ { print $1 }')"
         
         if [ -n "$other_sc_pids" ]
         then
