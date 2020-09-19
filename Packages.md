@@ -35,18 +35,20 @@ Availabe for:
   - Scientific Linux
   - Mageia
 
-## Installation Instructions
+Packages for the listed operating systems can be directly downloaded by browsing the [Open Build Service link above](https://download.opensuse.org/repositories/home:/dbermond/). System repositories can also be configured as shown bellow.
+
+## System Repository Installation Instructions
 ### Debian/Ubuntu/Mint
-Debian 9 example. Browse the [OBS repositories page](https://download.opensuse.org/repositories/home:/dbermond/) and change `Debian_9.0` to your distribution name. Note that for Linux Mint you need to use the matching Ubuntu version in which it is based.
+Debian 10 example. Browse the [OBS repositories page](https://download.opensuse.org/repositories/home:/dbermond/) and change `Debian_10` to your distribution name. Note that for Linux Mint you need to use the matching Ubuntu version in which it is based.
 
   - install repository in `sources.list` (note the `http://` protocol requirement)
 ```
-$ sudo printf '%s\n' 'http://download.opensuse.org/repositories/home:/dbermond/Debian_9.0/ ./' >>/etc/apt/sources.list
+$ sudo printf '%s\n' 'http://download.opensuse.org/repositories/home:/dbermond/Debian_10/ ./' >>/etc/apt/sources.list
 ```
 
   - install repository GPG key
 ```
-$ wget -q -O - https://download.opensuse.org/repositories/home:/dbermond/Debian_9.0/Release.key | sudo apt-key add
+$ wget -q -O - https://download.opensuse.org/repositories/home:/dbermond/Debian_10/Release.key | sudo apt-key add
 ```
 
   - synchronize package databases
