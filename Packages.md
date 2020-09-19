@@ -35,7 +35,7 @@ Availabe for:
   - Scientific Linux
   - Mageia
 
-Packages for the listed operating systems can be directly downloaded by browsing the [Open Build Service link above](https://download.opensuse.org/repositories/home:/dbermond/). System repositories can also be configured as shown bellow.
+Packages for the listed operating systems can be directly downloaded by browsing the [Open Build Service link above](https://download.opensuse.org/repositories/home:/dbermond/). System repositories can also be configured [as shown bellow](#system-repository-installation-instructions).
 
 ## System Repository Installation Instructions
 ### Debian/Ubuntu/Mint
